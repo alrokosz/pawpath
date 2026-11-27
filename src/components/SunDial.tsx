@@ -11,7 +11,14 @@ import {
 } from "motion/react";
 import { formatMinutes, sunDay } from "../lib/time";
 import { velocityOf } from "../lib/motion";
-import { addDays, dayKey, nowMinutes, sameDay, useTime, type Day } from "../state/time";
+import {
+  addDays,
+  dayKey,
+  nowMinutes,
+  sameDay,
+  useTime,
+  type Day,
+} from "../state/time";
 import { TimeRoller } from "./Roller";
 import { useData } from "../state/data";
 import { bestWindows, seriesAt, type Window } from "../lib/exposure";
@@ -42,25 +49,35 @@ const MAGNET = 35; // minutes — how close a flick must land to a best window t
  */
 export function SunDial() {
   const { timeOfDay, sun, isToday, today, setDay } = useTime();
-  const { H, BASE_Y, ARC_H } = GEOM[useMediaQuery(SIDE_QUERY) ? "full" : "compact"];
+  const { H, BASE_Y, ARC_H } =
+    GEOM[useMediaQuery(SIDE_QUERY) ? "full" : "compact"];
   const svgRef = useRef<SVGSVGElement>(null);
   const controls = useRef<AnimationPlaybackControls | null>(null);
 
   const span = sun.sunset - sun.sunrise;
   // Fit today's arc with headroom; floor at 30° so a winter sun still reads as low.
-  const altScale = ARC_H / Math.max(sun.maxAltitude * 1.1, 30 * (Math.PI / 180));
-  const xOf = (t: number) => PAD_X + ((t - sun.sunrise) / span) * (W - PAD_X * 2);
+  const altScale =
+    ARC_H / Math.max(sun.maxAltitude * 1.1, 30 * (Math.PI / 180));
+  const xOf = (t: number) =>
+    PAD_X + ((t - sun.sunrise) / span) * (W - PAD_X * 2);
   const yOfAlt = (a: number) => BASE_Y - Math.max(a, 0) * altScale;
-  const tOfX = (x: number) => sun.sunrise + ((x - PAD_X) / (W - PAD_X * 2)) * span;
+  const tOfX = (x: number) =>
+    sun.sunrise + ((x - PAD_X) / (W - PAD_X * 2)) * span;
 
   const altitudeAt = useMemo(() => {
     const s = sun.samples;
     return (t: number) => {
       const step = s.length > 1 ? s[1].t - s[0].t : 1;
-      const i = Math.max(0, Math.min(s.length - 2, Math.floor((t - s[0].t) / step)));
-      const a = s[i], b = s[i + 1] ?? a;
+      const i = Math.max(
+        0,
+        Math.min(s.length - 2, Math.floor((t - s[0].t) / step)),
+      );
+      const a = s[i],
+        b = s[i + 1] ?? a;
       const k = b.t === a.t ? 0 : (t - a.t) / (b.t - a.t);
-      return a.altitude + (b.altitude - a.altitude) * Math.min(Math.max(k, 0), 1);
+      return (
+        a.altitude + (b.altitude - a.altitude) * Math.min(Math.max(k, 0), 1)
+      );
     };
   }, [sun]);
 
@@ -69,7 +86,10 @@ export function SunDial() {
   const pathD = useMemo(
     () =>
       Array.from({ length: 64 }, (_, i) => sun.sunrise + (span * i) / 63)
-        .map((t, i) => `${i ? "L" : "M"}${xOf(t).toFixed(1)},${yOfAlt(altitudeAt(t)).toFixed(1)}`)
+        .map(
+          (t, i) =>
+            `${i ? "L" : "M"}${xOf(t).toFixed(1)},${yOfAlt(altitudeAt(t)).toFixed(1)}`,
+        )
         .join(" "),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sun],
@@ -77,7 +97,12 @@ export function SunDial() {
 
   const segmentD = (from: number, to: number) => {
     const pts = sun.samples.filter((p) => p.t >= from && p.t <= to);
-    return pts.map((p, i) => `${i ? "L" : "M"}${xOf(p.t).toFixed(1)},${yOfAlt(p.altitude).toFixed(1)}`).join(" ");
+    return pts
+      .map(
+        (p, i) =>
+          `${i ? "L" : "M"}${xOf(p.t).toFixed(1)},${yOfAlt(p.altitude).toFixed(1)}`,
+      )
+      .join(" ");
   };
 
   // ── Derived motion values (no React state anywhere below) ──
@@ -85,7 +110,10 @@ export function SunDial() {
   const sunY = useTransform(timeOfDay, (t) => yOfAlt(altitudeAt(t)));
   const velocity = useVelocity(timeOfDay);
   // The sun glyph stretches along its direction of travel when flicked.
-  const stretch = useTransform(velocity, (v) => 1 + Math.min(Math.abs(v) / 900, 0.7));
+  const stretch = useTransform(
+    velocity,
+    (v) => 1 + Math.min(Math.abs(v) / 900, 0.7),
+  );
   const squash = useTransform(stretch, (s) => 1 / Math.sqrt(s));
   const glowR = useTransform(sunY, [BASE_Y, BASE_Y - ARC_H * 0.5], [10, 18]);
   const travelled = useTransform(sunX, (x) => Math.max(0, x - PAD_X + 1));
@@ -98,9 +126,11 @@ export function SunDial() {
   const [windows, setWindows] = useState<Window[]>([]);
   const windowsRef = useRef<Window[]>([]);
   const applyExposure = () => {
-    const e = exposure.get(), w = weather.get();
+    const e = exposure.get(),
+      w = weather.get();
     // Same rule as the route planner, for any breed: pavement closest to ~60 °F.
-    const next = e && w ? bestWindows(e, comfortSeries(e), sun.sunrise, sun.sunset) : [];
+    const next =
+      e && w ? bestWindows(e, comfortSeries(e), sun.sunrise, sun.sunset) : [];
     windowsRef.current = next;
     setWindows(next); // renders when data lands — never during scrubbing
   };
@@ -110,22 +140,32 @@ export function SunDial() {
 
   const verdictState = useTransform(() => {
     const e = exposure.get();
-    if (!e) return { text: "Modelling sidewalk temperatures…", color: "#b8bdc9" };
+    if (!e)
+      return { text: "Modeling sidewalk temperatures…", color: "#b8bdc9" };
     const t = timeOfDay.get();
-    return verdict(seriesAt(e, e.meanSun, t), seriesAt(e, e.meanShade, t), seriesAt(e, e.shadeFraction, t));
+    return verdict(
+      seriesAt(e, e.meanSun, t),
+      seriesAt(e, e.meanShade, t),
+      seriesAt(e, e.shadeFraction, t),
+    );
   });
   const verdictText = useTransform(verdictState, (v) => v.text);
   const verdictColor = useTransform(verdictState, (v) => v.color);
   const progressOpacity = useTransform(progress, [0, 0.98, 1], [1, 1, 0]);
-  const bestWindow = windows.reduce<Window | null>((a, w) => (!a || w.end - w.start > a.end - a.start ? w : a), null);
-
+  const bestWindow = windows.reduce<Window | null>(
+    (a, w) => (!a || w.end - w.start > a.end - a.start ? w : a),
+    null,
+  );
 
   // Keep ARIA in sync without re-rendering.
   useEffect(
     () =>
       ariaText.on("change", (v) => {
         svgRef.current?.setAttribute("aria-valuetext", v);
-        svgRef.current?.setAttribute("aria-valuenow", String(Math.round(timeOfDay.get())));
+        svgRef.current?.setAttribute(
+          "aria-valuenow",
+          String(Math.round(timeOfDay.get())),
+        );
       }),
     [ariaText, timeOfDay],
   );
@@ -146,8 +186,14 @@ export function SunDial() {
       if (t >= w.start && t <= w.end) return t;
       const toStart = Math.abs(t - w.start);
       const toEnd = Math.abs(t - w.end);
-      if (toStart < bestDist) { bestDist = toStart; best = Math.ceil(w.start / SNAP) * SNAP; }
-      if (toEnd < bestDist) { bestDist = toEnd; best = Math.floor(w.end / SNAP) * SNAP; }
+      if (toStart < bestDist) {
+        bestDist = toStart;
+        best = Math.ceil(w.start / SNAP) * SNAP;
+      }
+      if (toEnd < bestDist) {
+        bestDist = toEnd;
+        best = Math.floor(w.end / SNAP) * SNAP;
+      }
     }
     return best ?? t;
   };
@@ -178,7 +224,8 @@ export function SunDial() {
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (!drag.current) return;
-    if (!drag.current.moved && Math.abs(e.clientX - drag.current.startX) < 3) return;
+    if (!drag.current.moved && Math.abs(e.clientX - drag.current.startX) < 3)
+      return;
     drag.current.moved = true;
     // Chase the finger with a very stiff spring rather than setting the value directly:
     // the sun glides onto the finger instead of teleporting, still tracks ~1:1, and the
@@ -245,32 +292,46 @@ export function SunDial() {
                 className="dial-best"
                 initial={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
                 animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                transition={{ type: "spring", stiffness: 380, damping: 26, delay: 0.5 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 380,
+                  damping: 26,
+                  delay: 0.5,
+                }}
                 whileTap={{ scale: 0.94 }}
-                onClick={() => springTo(Math.round(bestWindow.peak / SNAP) * SNAP)}
+                onClick={() =>
+                  springTo(Math.round(bestWindow.peak / SNAP) * SNAP)
+                }
               >
-                Best {formatMinutes(bestWindow.start).replace(/ (am|pm)$/, "")}–{formatMinutes(bestWindow.end)}
+                Best {formatMinutes(bestWindow.start).replace(/ (am|pm)$/, "")}–
+                {formatMinutes(bestWindow.end)}
               </motion.button>
             )}
           </AnimatePresence>
-        <motion.button
-          className="dial-now"
-          style={{ boxShadow: nowShadow }}
-          whileTap={{ scale: 0.94 }}
-          onClick={() => {
-            if (!isToday) setDay(today);
-            springTo(nowMinutes(sunDay(today)));
-          }}
-        >
-          Now
-        </motion.button>
+          <motion.button
+            className="dial-now"
+            style={{ boxShadow: nowShadow }}
+            whileTap={{ scale: 0.94 }}
+            onClick={() => {
+              if (!isToday) setDay(today);
+              springTo(nowMinutes(sunDay(today)));
+            }}
+          >
+            Now
+          </motion.button>
         </span>
       </div>
       <p className="verdict">
-        <motion.i className="verdict-dot" style={{ background: verdictColor }} />
+        <motion.i
+          className="verdict-dot"
+          style={{ background: verdictColor }}
+        />
         <motion.span>{verdictText}</motion.span>
       </p>
-      <motion.div className="progress" style={{ scaleX: progress, opacity: progressOpacity }} />
+      <motion.div
+        className="progress"
+        style={{ scaleX: progress, opacity: progressOpacity }}
+      />
 
       <svg
         ref={svgRef}
@@ -299,8 +360,20 @@ export function SunDial() {
           </clipPath>
         </defs>
 
-        <line x1={PAD_X - 10} x2={W - PAD_X + 10} y1={BASE_Y} y2={BASE_Y} className="dial-horizon" />
-        <line x1={xOf(sun.solarNoon)} x2={xOf(sun.solarNoon)} y1={BASE_Y} y2={BASE_Y + 6} className="dial-tick" />
+        <line
+          x1={PAD_X - 10}
+          x2={W - PAD_X + 10}
+          y1={BASE_Y}
+          y2={BASE_Y}
+          className="dial-horizon"
+        />
+        <line
+          x1={xOf(sun.solarNoon)}
+          x2={xOf(sun.solarNoon)}
+          y1={BASE_Y}
+          y2={BASE_Y + 6}
+          className="dial-tick"
+        />
 
         {windows.map((w) => (
           <motion.path
@@ -309,21 +382,45 @@ export function SunDial() {
             className="dial-window"
             initial={{ pathLength: 0, opacity: 0 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ pathLength: { duration: 0.9, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: 0.2 } }}
+            transition={{
+              pathLength: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+              opacity: { duration: 0.2 },
+            }}
           />
         ))}
-        <motion.path initial={false} animate={{ d: pathD }} transition={ARC_MORPH} className="dial-path" />
-        <motion.path initial={false} animate={{ d: pathD }} transition={ARC_MORPH} className="dial-path-lit" clipPath="url(#travelled)" />
+        <motion.path
+          initial={false}
+          animate={{ d: pathD }}
+          transition={ARC_MORPH}
+          className="dial-path"
+        />
+        <motion.path
+          initial={false}
+          animate={{ d: pathD }}
+          transition={ARC_MORPH}
+          className="dial-path-lit"
+          clipPath="url(#travelled)"
+        />
 
         <motion.g style={{ x: sunX, y: sunY }}>
           <motion.circle r={glowR} fill="url(#sunGlow)" />
-          <motion.ellipse rx={8} ry={8} className="dial-sun" style={{ scaleX: stretch, scaleY: squash }} />
+          <motion.ellipse
+            rx={8}
+            ry={8}
+            className="dial-sun"
+            style={{ scaleX: stretch, scaleY: squash }}
+          />
         </motion.g>
 
         <text x={PAD_X} y={H - 4} className="dial-label" textAnchor="start">
           {formatMinutes(sun.sunrise)}
         </text>
-        <text x={xOf(sun.solarNoon)} y={H - 4} className="dial-label" textAnchor="middle">
+        <text
+          x={xOf(sun.solarNoon)}
+          y={H - 4}
+          className="dial-label"
+          textAnchor="middle"
+        >
           noon {formatMinutes(sun.solarNoon)}
         </text>
         <text x={W - PAD_X} y={H - 4} className="dial-label" textAnchor="end">
@@ -344,29 +441,60 @@ const ARC_MORPH = { type: "spring", stiffness: 170, damping: 24 } as const;
 function DayStrip() {
   const { day, today, setDay } = useTime();
   const { weather } = useData();
-  const [estimate, setEstimate] = useState(() => weather.get()?.source === "estimate");
-  useMotionValueEvent(weather, "change", (w) => setEstimate(w?.source === "estimate"));
+  const [estimate, setEstimate] = useState(
+    () => weather.get()?.source === "estimate",
+  );
+  useMotionValueEvent(weather, "change", (w) =>
+    setEstimate(w?.source === "estimate"),
+  );
   const strip = useRef<HTMLDivElement>(null);
   // keep the picked day in view (horizontal only — never scroll the sheet)
   useEffect(() => {
-    const s = strip.current, on = s?.querySelector<HTMLElement>(".chip.on");
+    const s = strip.current,
+      on = s?.querySelector<HTMLElement>(".chip.on");
     if (!s || !on) return;
-    const left = on.offsetLeft, right = left + on.offsetWidth; // (the strip is the offsetParent)
+    const left = on.offsetLeft,
+      right = left + on.offsetWidth; // (the strip is the offsetParent)
     if (left < s.scrollLeft) s.scrollTo({ left: left - 8, behavior: "smooth" });
-    else if (right > s.scrollLeft + s.clientWidth) s.scrollTo({ left: right - s.clientWidth + 8, behavior: "smooth" });
+    else if (right > s.scrollLeft + s.clientWidth)
+      s.scrollTo({ left: right - s.clientWidth + 8, behavior: "smooth" });
   }, [day]);
   // the next few days: as far as a forecast is worth planning around
   const days = Array.from({ length: 5 }, (_, i) => addDays(today, i));
   const label = (d: Day, i: number) =>
-    i === 0 ? "Today" : i === 1 ? "Tmrw" : new Date(Date.UTC(d.y, d.m - 1, d.d)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+    i === 0
+      ? "Today"
+      : i === 1
+        ? "Tmrw"
+        : new Date(Date.UTC(d.y, d.m - 1, d.d)).toLocaleDateString("en-US", {
+            weekday: "short",
+            timeZone: "UTC",
+          });
   return (
     <div className="day-strip-wrap">
-      <div ref={strip} className="chips day-strip" role="radiogroup" aria-label="Day">
+      <div
+        ref={strip}
+        className="chips day-strip"
+        role="radiogroup"
+        aria-label="Day"
+      >
         {days.map((d, i) => {
           const on = sameDay(d, day);
           return (
-            <button key={dayKey(d)} role="radio" aria-checked={on} className={`chip ${on ? "on" : ""}`} onClick={() => setDay(d)}>
-              {on && <motion.span layoutId="pill-day" className="chip-pill" transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
+            <button
+              key={dayKey(d)}
+              role="radio"
+              aria-checked={on}
+              className={`chip ${on ? "on" : ""}`}
+              onClick={() => setDay(d)}
+            >
+              {on && (
+                <motion.span
+                  layoutId="pill-day"
+                  className="chip-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                />
+              )}
               <span className="chip-label">{label(d, i)}</span>
             </button>
           );
