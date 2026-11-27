@@ -57,9 +57,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
     statics.current = Promise.all([
       // The production page's loader starts these right after the first paint, alongside the
       // app's JS (scripts/prerender.mjs); in dev, fetch them here.
-      early?.buildings ?? fetch("/data/north-loop-buildings.json").then((r) => r.json()),
-      early?.streets ?? fetch("/data/north-loop-streets.json").then((r) => r.json()),
-      (early?.trees ?? fetch("/data/north-loop-trees.json").then((r) => r.json())) as Promise<{ trees: TreeRow[] }>,
+      early?.buildings ?? fetch(`${import.meta.env.BASE_URL}data/north-loop-buildings.json`).then((r) => r.json()),
+      early?.streets ?? fetch(`${import.meta.env.BASE_URL}data/north-loop-streets.json`).then((r) => r.json()),
+      (early?.trees ?? fetch(`${import.meta.env.BASE_URL}data/north-loop-trees.json`).then((r) => r.json())) as Promise<{ trees: TreeRow[] }>,
     ]).then(([b, s, tr]) => {
       const treeList = fromRows(tr.trees);
       buildings.set(b.buildings);

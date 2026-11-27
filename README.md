@@ -151,3 +151,7 @@ Recommended walks that everyone sees live in `public/data/recommended.json`: an 
 The chips above the dial pick the day: today or one of the next four. Changing day recomputes the sun path, the trees' leaf cover and that day's forecast in the worker, which takes a few seconds. The map keeps showing the previous day until the new one is ready, and days already viewed are cached, so switching back is instant. If the forecast can't be fetched, the weather falls back to Minneapolis monthly normals, and the app says so.
 
 ⇄ in a walk's details reverses it. It's re-scored, since you reach each stretch at a different time. Chevrons on the map show the walking direction and swing round when you reverse. The direction sticks through re-plans (a new time or a new day).
+
+## Deployment
+
+Pawpath is served at [alexrokosz.com/pawpath](https://alexrokosz.com/pawpath). It is its own Vercel project, and the portfolio site rewrites `/pawpath/*` to it. `vercel.json` builds it with `PAWPATH_BASE=/pawpath/`, so every asset and data URL lives under `/pawpath/`. The rewrite there maps those paths back onto the build output, so the deployment also works at its own `*.vercel.app` address. Running `npm run dev` on its own still serves at `/`.

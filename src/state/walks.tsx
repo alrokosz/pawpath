@@ -119,7 +119,7 @@ export function WalksProvider({ children }: { children: ReactNode }) {
   }, []);
   const [recommended, setRecommended] = useState<Favorite[]>([]);
   useEffect(() => {
-    fetch("/data/recommended.json")
+    fetch(`${import.meta.env.BASE_URL}data/recommended.json`)
       .then((r) => r.json())
       .then((d: { walks: Favorite[] }) => setRecommended(d.walks))
       .catch(() => {});

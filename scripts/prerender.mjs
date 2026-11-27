@@ -3,6 +3,8 @@
 // Run after `vite build` and `vite build --ssr src/entry-server.tsx --outDir dist-ssr`.
 import { readFile, rm, writeFile } from "node:fs/promises";
 
+const BASE = process.env.PAWPATH_BASE ?? "/"; // same as vite.config.ts
+
 const { render } = await import(new URL("../dist-ssr/entry-server.js", import.meta.url));
 const html = render();
 const file = new URL("../dist/index.html", import.meta.url);
@@ -26,7 +28,7 @@ const go = () => {
   if (started) return;
   started = true;
   const json = (u) => fetch(u).then((r) => r.json());
-  window.__pawpathData = { streets: json("/data/north-loop-streets.json"), buildings: json("/data/north-loop-buildings.json"), trees: json("/data/north-loop-trees.json") };
+  window.__pawpathData = { streets: json("${BASE}data/north-loop-streets.json"), buildings: json("${BASE}data/north-loop-buildings.json"), trees: json("${BASE}data/north-loop-trees.json") };
   import(${JSON.stringify(m[1])});
 };
 // Taps before the app has taken over can't do anything yet: say so (cleared when React mounts).
