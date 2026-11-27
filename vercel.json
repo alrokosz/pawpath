@@ -2,11 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "PAWPATH_BASE=/pawpath/ npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/pawpath/:path*", "destination": "/:path*" }],
-  "redirects": [{ "source": "/", "destination": "/pawpath/", "permanent": false }],
+  "rewrites": [
+    { "source": "/pawpath/", "destination": "/index.html" },
+    { "source": "/pawpath/:path*", "destination": "/:path*" }
+  ],
+  "redirects": [{ "source": "/", "destination": "/pawpath", "permanent": false }],
   "headers": [
     {
-      "source": "/assets/(.*)",
+      "source": "/pawpath/assets/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
