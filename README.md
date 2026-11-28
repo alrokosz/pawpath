@@ -1,7 +1,23 @@
 # Pawpath
 
-Find shaded (or sunny) dog-walking routes in Minneapolis's North Loop. A portfolio
-project focused on interaction and animation, built with [Motion](https://motion.dev).
+**[Live demo: alexrokosz.com/pawpath](https://www.alexrokosz.com/pawpath)**
+
+![Pawpath: a North Loop map with building and tree shadows, a planned walk, and the sun-arc dial](docs/screenshot.jpg)
+
+When and where to walk the dog in Minneapolis's North Loop. Pawpath models building and
+tree shade (from LiDAR) and sidewalk temperatures through the day, then plans walks that keep
+paws comfortable: the coolest sidewalks when it's hot, the warmest when it's cold.
+
+It's a portfolio project focused on interaction and animation, built with React and
+[Motion](https://motion.dev):
+
+- **One motion value drives everything.** Drag the sun along its real path for the day, and
+  shadows, sidewalk colours, the sky tint and even the UI's drop shadows follow, with no React
+  re-renders while scrubbing.
+- **Preview a walk.** A dog walks the route at pace while the clock advances, so you see the
+  shade you'd actually meet along the way.
+- **Routes morph instead of swapping.** Shared streets stay put and only the detour moves.
+- **Draw your own walk.** Freehand ink snaps onto the nearest sidewalks and paths.
 
 ## Run
 
@@ -12,8 +28,8 @@ npm run dev
 
 ## Data
 
-Building footprints and heights come from OpenStreetMap (© OpenStreetMap contributors).
-To refresh them:
+Building footprints and walkable paths come from OpenStreetMap (© OpenStreetMap contributors);
+building heights and trees come from LiDAR (see below). To refresh the OpenStreetMap data:
 
 ```sh
 node scripts/fetch-buildings.mjs
@@ -21,7 +37,7 @@ node scripts/fetch-streets.mjs
 ```
 
 Weather comes from [Open-Meteo](https://open-meteo.com) at runtime (no key needed). If that
-request fails, the app falls back to an estimated clear day.
+request fails, the app falls back to a clear day at Minneapolis's normal temperatures for the month.
 
 Many buildings have no height tag. The script falls back to `building:levels`, and
 otherwise uses a default height (see the counts it prints).
@@ -155,3 +171,13 @@ The chips above the dial pick the day: today or one of the next four. Changing d
 ## Deployment
 
 Pawpath is served at [alexrokosz.com/pawpath](https://alexrokosz.com/pawpath). It is its own Vercel project, and the portfolio site rewrites `/pawpath/*` to it. `vercel.json` builds it with `PAWPATH_BASE=/pawpath/`, so every asset and data URL lives under `/pawpath/`. The rewrite there maps those paths back onto the build output, so the deployment also works at its own `*.vercel.app` address. Running `npm run dev` on its own still serves at `/`.
+
+## License
+
+The code is MIT licensed (see [LICENSE](LICENSE)). The data has its own terms:
+
+- Street and building data in `public/data/` derived from OpenStreetMap: © OpenStreetMap
+  contributors, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/).
+- Building heights and tree crowns: derived from USGS 3DEP LiDAR (public domain).
+- Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), fetched at runtime.
+- Basemap: [OpenFreeMap](https://openfreemap.org), with OpenStreetMap data.
